@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="{{ lang }}">
 <head>
@@ -7,44 +8,101 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+
   <header class="topbar">
     <a class="brand" href="/?lang={{ lang }}">{{ data.site_title }} 🐍</a>
+
     <nav class="languages">
-      <a href="/?lang=en">English</a>
-      <a href="/?lang=te">తెలుగు</a>
-      <a href="/?lang=hi">हिन्दी</a>
+      <a href="/lesson/{{ lesson_id }}?lang=en">English</a>
+      <a href="/lesson/{{ lesson_id }}?lang=te">తెలుగు</a>
+      <a href="/lesson/{{ lesson_id }}?lang=hi">हिन्दी</a>
     </nav>
   </header>
+
   <main class="lesson-page">
-    <a class="back-link" href="/?lang={{ lang }}">← {{ data.back }}</a>
-    <span class="eyebrow">{{ data.lesson_label }} {{ lesson_id }}</span>
-    <h1>{{ data.lessons[lesson_id - 1].title }}</h1>
-    <p class="lead">{{ data.lesson_text }}</p>
+
+    <a class="back-link" href="/?lang={{ lang }}">
+      ← {{ data.back }}
+    </a>
+
+    <span class="eyebrow">
+      {{ data.lesson_label }} {{ lesson_id }} / 25
+    </span>
+
+    <h1>{{ data.lesson.title }}</h1>
+
+    <p class="lead">
+      {{ data.lesson.description }}
+    </p>
 
     <h2>{{ data.example }}</h2>
-    <pre><code>print("Hello, World!")</code></pre>
+
+    <pre><code>{{ data.lesson.code }}</code></pre>
+
     <h2>{{ data.output }}</h2>
-    <pre class="output"><code>Hello, World!</code></pre>
+
+    <pre class="output"><code>{{ data.lesson.output_text }}</code></pre>
+
     <h2>{{ data.explanation }}</h2>
-    <p>{{ data.explanation_text }}</p>
+
+    <p>{{ data.lesson.explanation_text }}</p>
 
     <section class="quiz">
+
       <h2>{{ data.quiz_title }}</h2>
-      <p>{{ data.quiz_question }}</p>
-      {% for option in data.quiz_options %}
-      <button class="answer" type="button" onclick="checkAnswer('{{ option }}')">{{ option }}</button>
+
+      <p>{{ data.lesson.quiz_question }}</p>
+
+      {% for option in data.lesson.quiz_options %}
+        <button
+          class="answer"
+          type="button"
+          onclick="checkAnswer('{{ option }}')">
+          {{ option }}
+        </button>
       {% endfor %}
+
       <p id="feedback" role="status" aria-live="polite"></p>
+
     </section>
+
+    <div class="lesson-navigation">
+
+      {% if lesson_id > 1 %}
+        <a class="back-link"
+           href="/lesson/{{ lesson_id - 1 }}?lang={{ lang }}">
+          ← Previous lesson
+        </a>
+      {% endif %}
+
+      {% if lesson_id < 25 %}
+        <a class="primary-btn"
+           href="/lesson/{{ lesson_id + 1 }}?lang={{ lang }}">
+          Next lesson →
+        </a>
+      {% else %}
+        <a class="primary-btn" href="/?lang={{ lang }}">
+          Finish course
+        </a>
+      {% endif %}
+
+    </div>
+
   </main>
+
   <script>
     function checkAnswer(answer) {
       const feedback = document.getElementById("feedback");
-      feedback.textContent = answer === "print()"
-        ? {{ data.correct|tojson }}
-        : {{ data.wrong|tojson }};
-      feedback.className = answer === "print()" ? "correct" : "try-again";
+
+      feedback.textContent = answer === "def"
+        ? {{ (data.correct)|tojson }}
+        : {{ (data.wrong)|tojson }};
+
+      feedback.className = answer === "def"
+        ? "correct"
+        : "try-again";
     }
   </script>
+
 </body>
 </html>

@@ -1,113 +1,290 @@
+
 from flask import Flask, render_template, request, abort
 
 app = Flask(__name__)
 
-LESSONS = {
+LANGUAGES = {
     "en": {
         "site_title": "PyLearn",
         "tagline": "Learn Python in your language",
-        "choose_language": "Choose your language",
-        "course_title": "Python for Beginners",
-        "course_intro": "Start from zero and learn Python step by step.",
+        "course_title": "Python Complete Course",
+        "course_intro": "Learn Python from beginner to advanced with examples and practice.",
         "lessons_title": "Your learning path",
-        "lessons": [
-            {"id": 1, "title": "Introduction to Python", "description": "What Python is and where it is used."},
-            {"id": 2, "title": "Variables and data types", "description": "Store text, numbers and other values."},
-            {"id": 3, "title": "Input and output", "description": "Take input and display results."},
-            {"id": 4, "title": "If and else", "description": "Make decisions in your programs."},
-            {"id": 5, "title": "Loops", "description": "Repeat tasks using for and while."},
-        ],
         "lesson_label": "Lesson",
         "back": "Back to lessons",
         "example": "Example code",
         "output": "Output",
         "explanation": "Explanation",
-        "lesson_text": "Python is a popular, beginner-friendly programming language. It is used for web development, automation, data analysis and artificial intelligence.",
-        "explanation_text": "The print() function displays a message on the screen.",
         "quiz_title": "Quick check",
-        "quiz_question": "Which Python function displays text on the screen?",
-        "quiz_options": ["show()", "print()", "write()"],
-        "correct": "Correct! print() displays text.",
-        "wrong": "Not quite. The correct answer is print().",
         "home": "Home",
         "start": "Open lesson",
-        "footer": "Keep learning, one small step at a time."
+        "footer": "Keep learning, one small step at a time.",
+        "correct": "Correct answer!",
+        "wrong": "Try again!",
     },
     "te": {
         "site_title": "పైలెర్న్",
         "tagline": "మీ భాషలో పైథాన్ నేర్చుకోండి",
-        "choose_language": "మీ భాషను ఎంచుకోండి",
-        "course_title": "ప్రారంభకుల కోసం పైథాన్",
-        "course_intro": "మొదటి నుంచి పైథాన్‌ను దశలవారీగా నేర్చుకోండి.",
+        "course_title": "పైథాన్ పూర్తి కోర్సు",
+        "course_intro": "ప్రారంభం నుంచి అడ్వాన్స్ స్థాయి వరకు పైథాన్ నేర్చుకోండి.",
         "lessons_title": "మీ అభ్యాస మార్గం",
-        "lessons": [
-            {"id": 1, "title": "పైథాన్ పరిచయం", "description": "పైథాన్ అంటే ఏమిటి? దాని ఉపయోగాలు ఏమిటి?"},
-            {"id": 2, "title": "వేరియబుల్స్ మరియు డేటా రకాలు", "description": "టెక్స్ట్, సంఖ్యలు వంటి విలువలను నిల్వ చేయడం."},
-            {"id": 3, "title": "ఇన్‌పుట్ మరియు అవుట్‌పుట్", "description": "విలువలు తీసుకుని ఫలితాలను చూపించడం."},
-            {"id": 4, "title": "If మరియు else", "description": "ప్రోగ్రామ్‌లో నిర్ణయాలు తీసుకోవడం."},
-            {"id": 5, "title": "లూప్స్", "description": "for మరియు while ఉపయోగించి పనులను మళ్లీ చేయడం."},
-        ],
         "lesson_label": "పాఠం",
         "back": "పాఠాలకు తిరిగి వెళ్లండి",
         "example": "ఉదాహరణ కోడ్",
         "output": "అవుట్‌పుట్",
         "explanation": "వివరణ",
-        "lesson_text": "పైథాన్ అనేది సులభంగా నేర్చుకోగల ప్రముఖ ప్రోగ్రామింగ్ భాష. వెబ్ డెవలప్‌మెంట్, ఆటోమేషన్, డేటా అనాలిసిస్ మరియు ఆర్టిఫిషియల్ ఇంటెలిజెన్స్‌లో దీనిని ఉపయోగిస్తారు.",
-        "explanation_text": "print() ఫంక్షన్ స్క్రీన్‌పై సందేశాన్ని చూపిస్తుంది.",
         "quiz_title": "చిన్న పరీక్ష",
-        "quiz_question": "స్క్రీన్‌పై టెక్స్ట్ చూపించడానికి ఏ పైథాన్ ఫంక్షన్ ఉపయోగిస్తారు?",
-        "quiz_options": ["show()", "print()", "write()"],
-        "correct": "సరైన సమాధానం! print() టెక్స్ట్‌ను చూపిస్తుంది.",
-        "wrong": "మళ్లీ ప్రయత్నించండి. సరైన సమాధానం print().",
         "home": "హోమ్",
         "start": "పాఠం తెరవండి",
-        "footer": "ప్రతి రోజు కొంచెం నేర్చుకుంటూ ముందుకు సాగండి."
+        "footer": "ప్రతి రోజు కొంచెం నేర్చుకోండి.",
+        "correct": "సరైన సమాధానం!",
+        "wrong": "మళ్లీ ప్రయత్నించండి!",
     },
     "hi": {
         "site_title": "पाइलर्न",
         "tagline": "अपनी भाषा में Python सीखें",
-        "choose_language": "अपनी भाषा चुनें",
-        "course_title": "शुरुआती लोगों के लिए Python",
-        "course_intro": "शुरुआत से Python को चरण-दर-चरण सीखें।",
+        "course_title": "Python का पूरा कोर्स",
+        "course_intro": "शुरुआत से एडवांस स्तर तक Python सीखें।",
         "lessons_title": "आपकी सीखने की यात्रा",
-        "lessons": [
-            {"id": 1, "title": "Python का परिचय", "description": "Python क्या है और इसका उपयोग कहाँ होता है।"},
-            {"id": 2, "title": "Variables और Data Types", "description": "टेक्स्ट, संख्याएँ और अन्य मान सहेजना।"},
-            {"id": 3, "title": "Input और Output", "description": "इनपुट लेना और परिणाम दिखाना।"},
-            {"id": 4, "title": "If और else", "description": "प्रोग्राम में निर्णय लेना।"},
-            {"id": 5, "title": "Loops", "description": "for और while से काम दोहराना।"},
-        ],
         "lesson_label": "पाठ",
         "back": "पाठों पर वापस जाएँ",
         "example": "कोड का उदाहरण",
         "output": "आउटपुट",
         "explanation": "समझिए",
-        "lesson_text": "Python एक लोकप्रिय और शुरुआती लोगों के लिए आसान प्रोग्रामिंग भाषा है। इसका उपयोग वेब डेवलपमेंट, ऑटोमेशन, डेटा एनालिसिस और आर्टिफिशियल इंटेलिजेंस में होता है।",
-        "explanation_text": "print() फ़ंक्शन स्क्रीन पर संदेश दिखाता है।",
         "quiz_title": "छोटी परीक्षा",
-        "quiz_question": "स्क्रीन पर टेक्स्ट दिखाने के लिए कौन-सा Python फ़ंक्शन उपयोग होता है?",
-        "quiz_options": ["show()", "print()", "write()"],
-        "correct": "सही! print() टेक्स्ट दिखाता है।",
-        "wrong": "फिर से कोशिश करें। सही उत्तर print() है।",
         "home": "होम",
         "start": "पाठ खोलें",
-        "footer": "हर दिन थोड़ा सीखें और आगे बढ़ें।"
+        "footer": "हर दिन थोड़ा सीखें।",
+        "correct": "सही जवाब!",
+        "wrong": "फिर से कोशिश करें!",
     }
 }
+
+TOPICS = [
+    ("Introduction to Python", "Python introduction", "Python का परिचय"),
+    ("Installing Python", "పైథాన్ ఇన్‌స్టాలేషన్", "Python इंस्टॉल करना"),
+    ("Python Syntax", "పైథాన్ సింటాక్స్", "Python सिंटैक्स"),
+    ("Variables", "వేరియబుల్స్", "Variables"),
+    ("Data Types", "డేటా రకాలు", "Data Types"),
+    ("Operators", "ఆపరేటర్లు", "Operators"),
+    ("Input and Output", "ఇన్‌పుట్ మరియు అవుట్‌పుట్", "Input और Output"),
+    ("If, Elif and Else", "If, Elif మరియు Else", "If, Elif और Else"),
+    ("For Loop", "For లూప్", "For Loop"),
+    ("While Loop", "While లూప్", "While Loop"),
+    ("Strings", "స్ట్రింగ్స్", "Strings"),
+    ("Lists", "లిస్టులు", "Lists"),
+    ("Tuples", "టపుల్స్", "Tuples"),
+    ("Sets", "సెట్స్", "Sets"),
+    ("Dictionaries", "డిక్షనరీలు", "Dictionaries"),
+    ("Functions", "ఫంక్షన్లు", "Functions"),
+    ("Modules", "మాడ్యూల్స్", "Modules"),
+    ("File Handling", "ఫైల్ హ్యాండ్లింగ్", "File Handling"),
+    ("Exception Handling", "ఎక్సెప్షన్ హ్యాండ్లింగ్", "Exception Handling"),
+    ("Object Oriented Programming", "ఆబ్జెక్ట్ ఓరియెంటెడ్ ప్రోగ్రామింగ్", "Object Oriented Programming"),
+    ("Classes and Objects", "క్లాసులు మరియు ఆబ్జెక్టులు", "Classes और Objects"),
+    ("Inheritance", "ఇన్‌హెరిటెన్స్", "Inheritance"),
+    ("Calculator Project", "క్యాలిక్యులేటర్ ప్రాజెక్ట్", "Calculator Project"),
+    ("Number Guessing Game", "నంబర్ గెస్సింగ్ గేమ్", "Number Guessing Game"),
+    ("Quiz Application", "క్విజ్ అప్లికేషన్", "Quiz Application"),
+]
+
+LEVELS = {
+    "en": ["Python Basics", "Programming Fundamentals", "Data Structures", "Advanced Python", "Mini Projects"],
+    "te": ["పైథాన్ బేసిక్స్", "ప్రోగ్రామింగ్ ఫండమెంటల్స్", "డేటా స్ట్రక్చర్స్", "అడ్వాన్స్ పైథాన్", "చిన్న ప్రాజెక్టులు"],
+    "hi": ["Python की बुनियादी बातें", "प्रोग्रामिंग के मूल सिद्धांत", "Data Structures", "Advanced Python", "छोटे प्रोजेक्ट"],
+}
+
+EXAMPLES = [
+    'print("Hello, World!")',
+    'print("Install Python and check its version")',
+    'print("Python syntax is simple")',
+    'name = "Manasa"\nprint(name)',
+    'age = 20\nprint(type(age))',
+    'a = 10\nb = 5\nprint(a + b)',
+    'name = input("Enter your name: ")\nprint("Hello", name)',
+    'age = 18\nif age >= 18:\n    print("Eligible")\nelse:\n    print("Not eligible")',
+    'for i in range(1, 6):\n    print(i)',
+    'i = 1\nwhile i <= 5:\n    print(i)\n    i += 1',
+    'message = "Hello Python"\nprint(message.upper())',
+    'fruits = ["Apple", "Mango"]\nprint(fruits)',
+    'numbers = (10, 20, 30)\nprint(numbers)',
+    'items = {1, 2, 3}\nprint(items)',
+    'student = {"name": "Ravi", "age": 20}\nprint(student["name"])',
+    'def greet():\n    print("Welcome to Python")\ngreet()',
+    'import math\nprint(math.sqrt(25))',
+    'with open("sample.txt", "w") as file:\n    file.write("Hello")',
+    'try:\n    print(10 / 0)\nexcept ZeroDivisionError:\n    print("Cannot divide by zero")',
+    'class Student:\n    pass',
+    'class Student:\n    def __init__(self, name):\n        self.name = name\n\ns = Student("Ravi")\nprint(s.name)',
+    'class Animal:\n    def speak(self):\n        print("Animal sound")',
+    'a = 10\nb = 5\nprint("Sum:", a + b)',
+    'secret = 7\nguess = int(input("Guess: "))\nprint(guess == secret)',
+    'questions = ["What is 2 + 2?"]\nprint(questions[0])',
+]
+
+OUTPUTS = [
+    "Hello, World!",
+    "Python installation checked.",
+    "Python syntax is simple",
+    "Manasa",
+    "<class 'int'>",
+    "15",
+    "Enter your name: Manasa\nHello Manasa",
+    "Eligible",
+    "1\n2\n3\n4\n5",
+    "1\n2\n3\n4\n5",
+    "HELLO PYTHON",
+    "['Apple', 'Mango']",
+    "(10, 20, 30)",
+    "{1, 2, 3}",
+    "Ravi",
+    "Welcome to Python",
+    "5.0",
+    "File created and text saved.",
+    "Cannot divide by zero",
+    "Student class created.",
+    "Ravi",
+    "Animal sound",
+    "Sum: 15",
+    "True or False depending on the guess",
+    "What is 2 + 2?",
+]
+
+EXPLANATIONS = {
+    "en": [
+        "Python is a beginner-friendly programming language used in web development, automation, data science and AI.",
+        "Install Python from python.org. You can write code using IDLE or VS Code.",
+        "Syntax means the rules for writing a program. Python uses indentation to organize code.",
+        "A variable stores a value. For example, name = 'Manasa' stores text.",
+        "Data types describe values. Common types include int, float, str and bool.",
+        "Operators perform calculations and comparisons, such as +, -, *, / and ==.",
+        "input() collects information from the user. print() displays information.",
+        "Conditions allow a program to make decisions based on True or False.",
+        "A for loop repeats a block of code for each item in a sequence.",
+        "A while loop repeats code while its condition remains True.",
+        "Strings are sequences of characters. Python provides methods to work with text.",
+        "Lists store multiple values in one variable. Lists can be changed.",
+        "Tuples store multiple values and cannot be changed after creation.",
+        "Sets store unique values and do not keep duplicate items.",
+        "Dictionaries store information in key-value pairs.",
+        "Functions are reusable blocks of code created using the def keyword.",
+        "Modules are Python files containing reusable code. import brings them into your program.",
+        "File handling lets Python create, read and write files.",
+        "Exception handling uses try and except to handle errors safely.",
+        "Object-oriented programming organizes code using classes and objects.",
+        "A class is a blueprint. An object is an instance created from a class.",
+        "Inheritance allows one class to reuse features of another class.",
+        "This mini project adds two numbers using Python.",
+        "This project asks the user to guess a secret number.",
+        "A quiz application displays questions and checks answers."
+    ],
+    "te": [
+        "పైథాన్ సులభంగా నేర్చుకోగల ప్రోగ్రామింగ్ భాష. వెబ్ డెవలప్‌మెంట్, ఆటోమేషన్, డేటా సైన్స్ మరియు AIలో ఉపయోగిస్తారు.",
+        "python.org నుండి పైథాన్ ఇన్‌స్టాల్ చేయండి. IDLE లేదా VS Codeలో కోడ్ రాయవచ్చు.",
+        "ప్రోగ్రామ్ రాయడానికి పాటించాల్సిన నియమాలను సింటాక్స్ అంటారు. పైథాన్‌లో ఇండెంటేషన్ ముఖ్యం.",
+        "వేరియబుల్ ఒక విలువను నిల్వ చేస్తుంది. ఉదాహరణకు name = 'Manasa'.",
+        "డేటా రకాలు విలువల స్వభావాన్ని తెలియజేస్తాయి. int, float, str, bool సాధారణ రకాలు.",
+        "+, -, *, / వంటి ఆపరేటర్లు లెక్కలు మరియు పోలికలు చేస్తాయి.",
+        "input() యూజర్ నుండి విలువ తీసుకుంటుంది. print() ఫలితాన్ని చూపిస్తుంది.",
+        "షరతుల ఆధారంగా ప్రోగ్రామ్ నిర్ణయాలు తీసుకోవడానికి if ఉపయోగిస్తారు.",
+        "for లూప్ ఒక సీక్వెన్స్‌లోని అంశాలపై కోడ్‌ను మళ్లీ అమలు చేస్తుంది.",
+        "షరతు Trueగా ఉన్నంత వరకు while లూప్ కోడ్‌ను అమలు చేస్తుంది.",
+        "స్ట్రింగ్ అనేది అక్షరాల సమూహం. టెక్స్ట్‌తో పని చేయడానికి ఉపయోగిస్తారు.",
+        "లిస్ట్ ఒక వేరియబుల్‌లో అనేక విలువలను నిల్వ చేస్తుంది. మార్చవచ్చు.",
+        "టపుల్ అనేక విలువలను నిల్వ చేస్తుంది. సృష్టించిన తర్వాత మార్చలేము.",
+        "సెట్‌లో ఒకే విలువ రెండుసార్లు ఉండదు.",
+        "డిక్షనరీలో key మరియు value రూపంలో సమాచారం నిల్వ ఉంటుంది.",
+        "def ఉపయోగించి ఫంక్షన్ తయారు చేస్తారు. అవసరమైనప్పుడు మళ్లీ ఉపయోగించవచ్చు.",
+        "మాడ్యూల్స్‌లో తిరిగి ఉపయోగించగల కోడ్ ఉంటుంది. import ద్వారా వాటిని ఉపయోగిస్తాం.",
+        "ఫైల్ హ్యాండ్లింగ్ ద్వారా ఫైళ్లను సృష్టించవచ్చు, చదవవచ్చు మరియు రాయవచ్చు.",
+        "try మరియు except ఉపయోగించి ప్రోగ్రామ్‌లో వచ్చే తప్పులను నిర్వహించవచ్చు.",
+        "క్లాసులు మరియు ఆబ్జెక్టుల ఆధారంగా కోడ్‌ను రూపొందించే పద్ధతిని OOP అంటారు.",
+        "క్లాస్ అనేది బ్లూప్రింట్. ఆ క్లాస్ నుండి తయారైనదే ఆబ్జెక్ట్.",
+        "ఒక క్లాస్ మరొక క్లాస్ లక్షణాలను పొందడాన్ని ఇన్‌హెరిటెన్స్ అంటారు.",
+        "ఈ చిన్న ప్రాజెక్ట్ పైథాన్‌తో రెండు సంఖ్యలను కలుపుతుంది.",
+        "ఈ ప్రాజెక్ట్‌లో యూజర్ ఒక రహస్య సంఖ్యను ఊహించాలి.",
+        "క్విజ్ అప్లికేషన్ ప్రశ్నలను చూపించి సమాధానాలను తనిఖీ చేస్తుంది."
+    ],
+    "hi": [
+        "Python एक आसान प्रोग्रामिंग भाषा है। इसका उपयोग वेब डेवलपमेंट, ऑटोमेशन, डेटा साइंस और AI में होता है।",
+        "python.org से Python इंस्टॉल करें। आप IDLE या VS Code में कोड लिख सकते हैं।",
+        "प्रोग्राम लिखने के नियमों को सिंटैक्स कहते हैं। Python में इंडेंटेशन महत्वपूर्ण है।",
+        "Variable किसी मान को स्टोर करता है। उदाहरण: name = 'Manasa'.",
+        "Data types मान का प्रकार बताते हैं। int, float, str और bool सामान्य प्रकार हैं।",
+        "+, -, *, / जैसे ऑपरेटर गणना और तुलना करते हैं।",
+        "input() उपयोगकर्ता से जानकारी लेता है और print() उसे दिखाता है।",
+        "Conditions की मदद से प्रोग्राम निर्णय लेता है।",
+        "for loop किसी sequence के प्रत्येक item के लिए कोड दोहराता है।",
+        "while loop तब तक चलता है जब तक उसकी condition True रहती है।",
+        "String अक्षरों का समूह है। इसका उपयोग टेक्स्ट के साथ काम करने में होता है।",
+        "List एक variable में कई मान रखती है और बदली जा सकती है।",
+        "Tuple कई मान रखता है लेकिन बनने के बाद बदला नहीं जा सकता।",
+        "Set में duplicate मान नहीं होते।",
+        "Dictionary जानकारी को key-value जोड़ों में रखती है।",
+        "def keyword से function बनाया जाता है। इसे बार-बार उपयोग कर सकते हैं।",
+        "Modules में दोबारा उपयोग होने वाला कोड होता है। import से उन्हें उपयोग करते हैं।",
+        "File handling से फाइल बनाई, पढ़ी और लिखी जा सकती है।",
+        "try और except से प्रोग्राम की errors संभाली जाती हैं।",
+        "OOP में कोड को classes और objects के आधार पर व्यवस्थित किया जाता है।",
+        "Class एक blueprint है और object उसका instance है।",
+        "Inheritance में एक class दूसरी class की विशेषताएँ प्राप्त करती है।",
+        "यह छोटा प्रोजेक्ट Python से दो संख्याएँ जोड़ता है।",
+        "इस प्रोजेक्ट में उपयोगकर्ता को एक छिपी हुई संख्या का अनुमान लगाना है।",
+        "Quiz application प्रश्न दिखाता है और उत्तर जाँचता है।"
+    ]
+}
+
+def get_lesson_content(lesson_id, lang):
+    index = lesson_id - 1
+    title = TOPICS[index][{"en": 0, "te": 1, "hi": 2}[lang]]
+    return {
+        "id": lesson_id,
+        "title": title,
+        "description": EXPLANATIONS[lang][index],
+        "code": EXAMPLES[index],
+        "output_text": OUTPUTS[index],
+        "explanation_text": EXPLANATIONS[lang][index],
+        "quiz_question": "Which Python keyword defines a function?" if lang == "en" else (
+            "ఫంక్షన్‌ను నిర్వచించడానికి ఏ పదాన్ని ఉపయోగిస్తారు?" if lang == "te" else
+            "Function बनाने के लिए कौन-सा keyword उपयोग होता है?"
+        ),
+        "quiz_options": ["function", "def", "create"],
+    }
 
 @app.route("/")
 def home():
     lang = request.args.get("lang", "en")
-    if lang not in LESSONS:
+    if lang not in LANGUAGES:
         lang = "en"
-    return render_template("index.html", data=LESSONS[lang], lang=lang)
+
+    data = LANGUAGES[lang].copy()
+    data["lessons"] = []
+
+    for level_index in range(5):
+        level_lessons = []
+        for lesson_id in range(level_index * 5 + 1, level_index * 5 + 6):
+            lesson_data = get_lesson_content(lesson_id, lang)
+            lesson_data["level"] = LEVELS[lang][level_index]
+            level_lessons.append(lesson_data)
+        data["lessons"].extend(level_lessons)
+
+    return render_template("index.html", data=data, lang=lang)
 
 @app.route("/lesson/<int:lesson_id>")
 def lesson(lesson_id):
     lang = request.args.get("lang", "en")
-    if lang not in LESSONS or lesson_id not in range(1, 6):
+
+    if lang not in LANGUAGES or not 1 <= lesson_id <= 25:
         abort(404)
-    return render_template("lesson.html", data=LESSONS[lang], lang=lang, lesson_id=lesson_id)
+
+    data = LANGUAGES[lang].copy()
+    data["lesson"] = get_lesson_content(lesson_id, lang)
+    return render_template(
+        "lesson.html",
+        data=data,
+        lang=lang,
+        lesson_id=lesson_id
+    )
 
 if __name__ == "__main__":
     app.run(debug=True)

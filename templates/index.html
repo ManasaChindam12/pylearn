@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ data.site_title }} | {{ data.course_title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/?lang={{ lang }}">{{ data.site_title }} 🐍</a>
+    <nav class="languages" aria-label="{{ data.choose_language }}">
+      <a class="{% if lang == 'en' %}active{% endif %}" href="/?lang=en">English</a>
+      <a class="{% if lang == 'te' %}active{% endif %}" href="/?lang=te">తెలుగు</a>
+      <a class="{% if lang == 'hi' %}active{% endif %}" href="/?lang=hi">हिन्दी</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow">PYTHON • BEGINNER FRIENDLY</span>
+        <h1>{{ data.tagline }}</h1>
+        <p>{{ data.course_intro }}</p>
+        <a class="primary-btn" href="#lessons">{{ data.start }} ↓</a>
+      </div>
+      <div class="python-art" aria-hidden="true">🐍</div>
+    </section>
+
+    <section id="lessons" class="lessons-section">
+      <p class="eyebrow">{{ data.lessons_title }}</p>
+      <h2>{{ data.course_title }}</h2>
+      <div class="lesson-grid">
+        {% for lesson in data.lessons %}
+        <article class="lesson-card">
+          <span class="lesson-number">{{ "%02d"|format(lesson.id) }}</span>
+          <h3>{{ lesson.title }}</h3>
+          <p>{{ lesson.description }}</p>
+          <a href="/lesson/{{ lesson.id }}?lang={{ lang }}">{{ data.start }} →</a>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+  </main>
+  <footer>{{ data.footer }} · PyLearn</footer>
+</body>
+</html>

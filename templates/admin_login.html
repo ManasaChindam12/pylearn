@@ -1,0 +1,30 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login | PyLearn</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="auth-container">
+        <h1>PyLearn Admin</h1>
+        <p>Private administrator login.</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+            <input type="text" name="username" placeholder="Admin username" required>
+            <input type="password" name="password" placeholder="Admin password" required>
+            <button type="submit">Admin Login</button>
+        </form>
+
+        <a href="/">Back to Home</a>
+    </main>
+</body>
+</html>

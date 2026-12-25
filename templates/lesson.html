@@ -87,6 +87,20 @@
       {% endif %}
 
     </div>
+        {% if session.get('student_id') %}
+      <form method="POST"
+            action="{{ url_for('complete_lesson', lesson_id=lesson_id) }}">
+        <button type="submit" class="primary-btn">
+          Mark Lesson as Complete ✓
+        </button>
+      </form>
+    {% else %}
+      <p>
+        <a href="{{ url_for('student_login') }}">
+          Login to save your progress
+        </a>
+      </p>
+    {% endif %}
 
   </main>
 

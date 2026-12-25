@@ -1,0 +1,26 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard | PyLearn</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="auth-container">
+        <h1>My Learning Dashboard</h1>
+        <h2>Welcome, {{ student_name }}!</h2>
+
+        <section>
+            <h3>Your Progress</h3>
+            <p>Completed lessons: {{ completed_lessons }}</p>
+            <p>Keep learning Python every day!</p>
+        </section>
+
+       <a href="/">Explore Lessons</a>
+        <br><br>
+        <a href="{{ url_for('student_logout') }}">Logout</a>
+    </main>
+</body>
+</html>

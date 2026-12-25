@@ -1,7 +1,70 @@
 
-from flask import Flask, render_template, request, abort
-
+from flask import Flask, render_template, request, abort, redirect, url_for, session, flash
+import os
+import sqlite3
+from werkzeug.security import generate_password_hash, check_password_hash
+from functools import wraps
 app = Flask(__name__)
+# Database configuration
+DATABASE = "pylearn.db"
+
+def get_db():
+    conn = sqlite3.connect(DATABASE)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def init_db():
+    conn = get_db()
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS students (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            email TEXT UNIQUE NOT NULL,
+            password TEXT NOT NULL
+        )
+    """)
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS progress (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id INTEGER NOT NULL,
+            lesson_id INTEGER NOT NULL,
+            completed INTEGER DEFAULT 0,
+            UNIQUE(student_id, lesson_id)
+        )
+    """)
+
+    conn.commit()
+    conn.close()
+    app.secret_key = os.environ.get(
+    "SECRET_KEY",
+    "development-key-change-before-deployment"
+)
+ 
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
+# Student login protection
+def student_required(route):
+    @wraps(route)
+    def wrapper(*args, **kwargs):
+        if "student_id" not in session:
+            flash("Please login first.")
+            return redirect(url_for("student_login"))
+        return route(*args, **kwargs)
+    return wrapper
+
+
+# Admin login protection
+def admin_required(route):
+    @wraps(route)
+    def wrapper(*args, **kwargs):
+        if not session.get("is_admin"):
+            flash("Admin login required.")
+            return redirect(url_for("admin_login"))
+        return route(*args, **kwargs)
+    return wrapper
 
 LANGUAGES = {
     "en": {
@@ -285,6 +348,155 @@ def lesson(lesson_id):
         lang=lang,
         lesson_id=lesson_id
     )
+# Create database tables
+init_db()
 
+
+# Student registration
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+
+        if not username or not email or len(password) < 8:
+            flash("Enter all details. Password must be at least 8 characters.")
+            return redirect(url_for("register"))
+
+        conn = get_db()
+
+        try:
+            conn.execute(
+                "INSERT INTO students (username, email, password) VALUES (?, ?, ?)",
+                (username, email, generate_password_hash(password))
+            )
+            conn.commit()
+            flash("Registration successful! Please login.")
+            return redirect(url_for("student_login"))
+
+        except sqlite3.IntegrityError:
+            flash("Username or email already exists.")
+
+        finally:
+            conn.close()
+
+    return render_template("register.html")
+
+
+# Student login
+@app.route("/login", methods=["GET", "POST"])
+def student_login():
+    if request.method == "POST":
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+
+        conn = get_db()
+        student = conn.execute(
+            "SELECT * FROM students WHERE email = ?", (email,)
+        ).fetchone()
+        conn.close()
+
+        if student and check_password_hash(student["password"], password):
+            session["student_id"] = student["id"]
+            session["student_name"] = student["username"]
+            return redirect(url_for("dashboard"))
+
+        flash("Invalid email or password.")
+
+    return render_template("login.html")
+
+
+# Student dashboard
+@app.route("/dashboard")
+@student_required
+def dashboard():
+    conn = get_db()
+    progress = conn.execute(
+        "SELECT lesson_id FROM progress WHERE student_id = ? AND completed = 1",
+        (session["student_id"],)
+    ).fetchall()
+    conn.close()
+
+    return render_template(
+        "dashboard.html",
+        student_name=session["student_name"],
+        completed_lessons=len(progress)
+    )
+
+
+# Student logout
+@app.route("/logout")
+def student_logout():
+    session.pop("student_id", None)
+    session.pop("student_name", None)
+    return redirect("/")
+# Admin login
+@app.route("/admin/login", methods=["GET", "POST"])
+def admin_login():
+    if request.method == "POST":
+        username = request.form.get("username", "")
+        password = request.form.get("password", "")
+
+        if (username == ADMIN_USERNAME and ADMIN_PASSWORD
+                and password == ADMIN_PASSWORD):
+            session["is_admin"] = True
+            return redirect(url_for("admin_dashboard"))
+
+        flash("Invalid admin username or password.")
+
+    return render_template("admin_login.html")
+
+
+# Admin dashboard
+@app.route("/admin")
+@admin_required
+def admin_dashboard():
+    conn = get_db()
+
+    student_count = conn.execute(
+        "SELECT COUNT(*) FROM students"
+    ).fetchone()[0]
+
+    lessons = conn.execute(
+        "SELECT id FROM progress GROUP BY lesson_id"
+    ).fetchall()
+
+    conn.close()
+
+    return render_template(
+        "admin.html",
+        student_count=student_count,
+        lessons_count=len(lessons)
+    )
+
+
+# Admin logout
+@app.route("/admin/logout")
+def admin_logout():
+    session.pop("is_admin", None)
+    return redirect("/")
+# Mark lesson as completed
+@app.route("/complete/<int:lesson_id>", methods=["POST"])
+@student_required
+def complete_lesson(lesson_id):
+
+    if lesson_id < 1 or lesson_id > len(TOPICS):
+        abort(404)
+
+    conn = get_db()
+
+    conn.execute("""
+        INSERT INTO progress (student_id, lesson_id, completed)
+        VALUES (?, ?, 1)
+        ON CONFLICT(student_id, lesson_id)
+        DO UPDATE SET completed = 1
+    """, (session["student_id"], lesson_id))
+
+    conn.commit()
+    conn.close()
+
+    flash("Lesson completed successfully!")
+    return redirect(url_for("dashboard"))
 if __name__ == "__main__":
     app.run(debug=True)

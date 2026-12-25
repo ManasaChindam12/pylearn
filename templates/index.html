@@ -1,88 +1,168 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="{{ lang }}">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ data.site_title }} | {{ data.course_title }}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Learn Python step by step with PyLearn in English, Telugu and Hindi.">
+    <title>PyLearn | Learn Python</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
-  <header class="topbar">
-    <a class="brand" href="/?lang={{ lang }}">{{ data.site_title }} 🐍</a>
+    <!-- Navigation -->
+    <header class="site-header">
+        <div class="brand">
+        <img src="{{ url_for('static', filename='pylearn-logo.png') }}"
+             alt="PyLearn Logo"
+             class="brand-image">
+    </div>
+        <nav class="main-nav">
+    <a href="/">Home</a>
+    <a href="#learning-path">Lessons</a>
+    <a href="#projects">Projects</a>
 
-    <nav class="languages" aria-label="Choose language">
-      <a class="{% if lang == 'en' %}active{% endif %}" href="/?lang=en">English</a>
-      <a class="{% if lang == 'te' %}active{% endif %}" href="/?lang=te">తెలుగు</a>
-      <a class="{% if lang == 'hi' %}active{% endif %}" href="/?lang=hi">हिन्दी</a>
-    </nav>
-  </header>
+    <a href="{{ url_for('student_login') }}">Student Login</a>
+    <a href="{{ url_for('register') }}">Join Free</a>
+    <a href="{{ url_for('admin_login') }}">Admin</a>
 
-  <main>
+    {% if session.get('student_id') %}
+        <a href="{{ url_for('dashboard') }}">My Dashboard</a>
+        <a href="{{ url_for('student_logout') }}">Logout</a>
+    {% endif %}
+</nav>
 
-    <section class="hero">
-      <div class="hero-copy">
-        <span class="eyebrow">PYTHON • BEGINNER TO ADVANCED</span>
+        <div class="language-nav">
+            <a href="/?lang=en" class="{% if lang == 'en' %}active{% endif %}">EN</a>
+            <a href="/?lang=te" class="{% if lang == 'te' %}active{% endif %}">TE</a>
+            <a href="/?lang=hi" class="{% if lang == 'hi' %}active{% endif %}">HI</a>
+        </div>
+    </header>
 
-        <h1>{{ data.tagline }}</h1>
+    <main>
+        <!-- Hero Section -->
+        <section class="hero-section">
+            <div class="hero-content">
+                <span class="hero-label">YOUR PYTHON LEARNING JOURNEY STARTS HERE</span>
 
-        <p>{{ data.course_intro }}</p>
+                <h1>{{ data.tagline }}</h1>
 
-        <a class="primary-btn" href="#lessons">
-          {{ data.start }} ↓
-        </a>
-      </div>
+                <p>{{ data.course_intro }}</p>
 
-      <div class="python-art" aria-hidden="true">🐍</div>
-    </section>
+                <div class="hero-buttons">
+                    <a href="#learning-path" class="primary-btn">
+                        {{ data.start }} →
+                    </a>
+                    <a href="#projects" class="secondary-btn">
+                        Explore Projects
+                    </a>
+                </div>
 
-    <section id="lessons" class="lessons-section">
-
-      <p class="eyebrow">{{ data.lessons_title }}</p>
-
-      <h2>{{ data.course_title }}</h2>
-
-      <div class="lesson-grid">
-
-        {% set ns = namespace(level='') %}
-
-        {% for lesson in data.lessons %}
-
-          {% if ns.level != lesson.level %}
-            {% set ns.level = lesson.level %}
-
-            <div class="level-heading">
-              <h2>{{ lesson.level }}</h2>
+                <div class="hero-stats">
+                    <div>
+                        <strong>25+</strong>
+                        <span>Lessons</span>
+                    </div>
+                    <div>
+                        <strong>3</strong>
+                        <span>Languages</span>
+                    </div>
+                    <div>
+                        <strong>5</strong>
+                        <span>Learning Levels</span>
+                    </div>
+                </div>
             </div>
-          {% endif %}
 
-          <article class="lesson-card">
+            <div class="hero-visual">
+                <div class="code-window">
+                    <div class="window-top">
+                        <span></span><span></span><span></span>
+                        <small>python.py</small>
+                    </div>
+                    <div class="code-content">
+                        <p><span class="code-purple">def</span> <span class="code-yellow">start_learning</span>():</p>
+                        <p class="indent">language = <span class="code-green">"Python"</span></p>
+                        <p class="indent">skills = <span class="code-green">"Your Future"</span></p>
+                        <p class="indent"><span class="code-purple">return</span> skills</p>
+                        <br>
+                        <p><span class="code-blue">print</span>(start_learning())</p>
+                        <p class="success-text"># Your journey begins!</p>
+                    </div>
+                </div>
+                <div class="floating-tag">🐍 Python</div>
+                <div class="floating-symbol">&lt;/&gt;</div>
+            </div>
+        </section>
 
-            <span class="lesson-number">
-              {{ "%02d"|format(lesson.id) }}
-            </span>
+        <!-- Learning Path -->
+        <section class="learning-section" id="learning-path">
+            <div class="section-heading">
+                <span class="section-label">LEARN STEP BY STEP</span>
+                <h2>{{ data.lessons_title }}</h2>
+                <p>Start with the basics, practise every concept and build your programming skills.</p>
+            </div>
 
-            <h3>{{ lesson.title }}</h3>
+            <div class="lesson-grid">
+                {% set ns = namespace(level='') %}
 
-            <p>{{ lesson.description }}</p>
+                {% for lesson in data.lessons %}
+                    {% if lesson.level != ns.level %}
+                        {% set ns.level = lesson.level %}
+                        <div class="level-heading">
+                            <span class="level-dot"></span>
+                            <h3>{{ lesson.level }}</h3>
+                        </div>
+                    {% endif %}
 
-            <a href="/lesson/{{ lesson.id }}?lang={{ lang }}">
-              {{ data.start }} →
-            </a>
+                    <article class="lesson-card">
+                        <div class="lesson-card-top">
+                            <span class="lesson-number">
+                                {{ "%02d"|format(lesson.id) }}
+                            </span>
+                            <span class="lesson-arrow">↗</span>
+                        </div>
 
-          </article>
+                        <h3>{{ lesson.title }}</h3>
+                        <p>{{ lesson.description }}</p>
 
-        {% endfor %}
+                        <a href="/lesson/{{ lesson.id }}?lang={{ lang }}" class="lesson-link">
+                            Start Lesson <span>→</span>
+                        </a>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
 
-      </div>
-    </section>
+        <!-- Projects Section -->
+        <section class="projects-section" id="projects">
+            <div class="section-heading">
+                <span class="section-label">LEARN BY BUILDING</span>
+                <h2>Practice with Python Projects</h2>
+                <p>Apply what you learn by exploring practical beginner projects.</p>
+            </div>
 
-  </main>
+            <div class="project-grid">
+                {% for lesson in data.lessons if lesson.id >= 23 %}
+                    <article class="project-card">
+                        <span class="project-icon">&lt;/&gt;</span>
+                        <h3>{{ lesson.title }}</h3>
+                        <p>{{ lesson.description }}</p>
+                        <a href="/lesson/{{ lesson.id }}?lang={{ lang }}">
+                            Explore Project →
+                        </a>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
 
-  <footer>
-    {{ data.footer }} · PyLearn 🐍
-  </footer>
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="footer-brand">PyLearn</div>
+        <p>{{ data.footer }}</p>
+        <span>Learn • Code • Grow</span>
+    </footer>
 
 </body>
 </html>

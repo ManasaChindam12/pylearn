@@ -1,0 +1,26 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | PyLearn</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="auth-container">
+        <h1>PyLearn Admin Dashboard</h1>
+        <p>Welcome, Administrator!</p>
+
+        <section>
+            <h2>Website Statistics</h2>
+            <p>Registered students: {{ student_count }}</p>
+            <p>Lessons with activity: {{ lessons_count }}</p>
+        </section>
+
+        <a href="/">Visit Website</a>
+        <br><br>
+        <a href="{{ url_for('admin_logout') }}">Admin Logout</a>
+    </main>
+</body>
+</html>

@@ -1,12 +1,27 @@
 
-from flask import Flask, render_template, request, abort, redirect, url_for, session, flash
+from flask import (
+    Flask, render_template, request, abort, redirect,
+    url_for, session, flash, Response
+)
 import os
 import sqlite3
+import xml.etree.ElementTree as ET
 from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
+
 app = Flask(__name__)
+
 # Database configuration
 DATABASE = "pylearn.db"
+
+app.secret_key = os.environ.get(
+    "SECRET_KEY",
+    "development-key-change-before-deployment"
+)
+
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
+
 
 def get_db():
     conn = sqlite3.connect(DATABASE)
@@ -38,13 +53,8 @@ def init_db():
 
     conn.commit()
     conn.close()
-    app.secret_key = os.environ.get(
-    "SECRET_KEY",
-    "development-key-change-before-deployment"
-)
- 
-ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
-ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
+
+
 # Student login protection
 def student_required(route):
     @wraps(route)
@@ -66,6 +76,8 @@ def admin_required(route):
         return route(*args, **kwargs)
     return wrapper
 
+
+# Languages
 LANGUAGES = {
     "en": {
         "site_title": "PyLearn",
@@ -123,6 +135,8 @@ LANGUAGES = {
     }
 }
 
+
+# Lesson topics
 TOPICS = [
     ("Introduction to Python", "Python introduction", "Python का परिचय"),
     ("Installing Python", "పైథాన్ ఇన్‌స్టాలేషన్", "Python इंस्टॉल करना"),
@@ -151,11 +165,13 @@ TOPICS = [
     ("Quiz Application", "క్విజ్ అప్లికేషన్", "Quiz Application"),
 ]
 
+
 LEVELS = {
     "en": ["Python Basics", "Programming Fundamentals", "Data Structures", "Advanced Python", "Mini Projects"],
     "te": ["పైథాన్ బేసిక్స్", "ప్రోగ్రామింగ్ ఫండమెంటల్స్", "డేటా స్ట్రక్చర్స్", "అడ్వాన్స్ పైథాన్", "చిన్న ప్రాజెక్టులు"],
     "hi": ["Python की बुनियादी बातें", "प्रोग्रामिंग के मूल सिद्धांत", "Data Structures", "Advanced Python", "छोटे प्रोजेक्ट"],
 }
+
 
 EXAMPLES = [
     'print("Hello, World!")',
@@ -185,6 +201,7 @@ EXAMPLES = [
     'questions = ["What is 2 + 2?"]\nprint(questions[0])',
 ]
 
+
 OUTPUTS = [
     "Hello, World!",
     "Python installation checked.",
@@ -212,6 +229,7 @@ OUTPUTS = [
     "True or False depending on the guess",
     "What is 2 + 2?",
 ]
+
 
 EXPLANATIONS = {
     "en": [
@@ -297,9 +315,11 @@ EXPLANATIONS = {
     ]
 }
 
+
 def get_lesson_content(lesson_id, lang):
     index = lesson_id - 1
     title = TOPICS[index][{"en": 0, "te": 1, "hi": 2}[lang]]
+
     return {
         "id": lesson_id,
         "title": title,
@@ -307,16 +327,22 @@ def get_lesson_content(lesson_id, lang):
         "code": EXAMPLES[index],
         "output_text": OUTPUTS[index],
         "explanation_text": EXPLANATIONS[lang][index],
-        "quiz_question": "Which Python keyword defines a function?" if lang == "en" else (
-            "ఫంక్షన్‌ను నిర్వచించడానికి ఏ పదాన్ని ఉపయోగిస్తారు?" if lang == "te" else
+        "quiz_question": (
+            "Which Python keyword defines a function?"
+            if lang == "en" else
+            "ఫంక్షన్‌ను నిర్వచించడానికి ఏ పదాన్ని ఉపయోగిస్తారు?"
+            if lang == "te" else
             "Function बनाने के लिए कौन-सा keyword उपयोग होता है?"
         ),
         "quiz_options": ["function", "def", "create"],
     }
 
+
+# Home page
 @app.route("/")
 def home():
     lang = request.args.get("lang", "en")
+
     if lang not in LANGUAGES:
         lang = "en"
 
@@ -324,15 +350,18 @@ def home():
     data["lessons"] = []
 
     for level_index in range(5):
-        level_lessons = []
-        for lesson_id in range(level_index * 5 + 1, level_index * 5 + 6):
+        for lesson_id in range(
+            level_index * 5 + 1,
+            level_index * 5 + 6
+        ):
             lesson_data = get_lesson_content(lesson_id, lang)
             lesson_data["level"] = LEVELS[lang][level_index]
-            level_lessons.append(lesson_data)
-        data["lessons"].extend(level_lessons)
+            data["lessons"].append(lesson_data)
 
     return render_template("index.html", data=data, lang=lang)
 
+
+# Lesson page
 @app.route("/lesson/<int:lesson_id>")
 def lesson(lesson_id):
     lang = request.args.get("lang", "en")
@@ -342,12 +371,60 @@ def lesson(lesson_id):
 
     data = LANGUAGES[lang].copy()
     data["lesson"] = get_lesson_content(lesson_id, lang)
+
     return render_template(
         "lesson.html",
         data=data,
         lang=lang,
         lesson_id=lesson_id
     )
+
+
+# Google Sitemap
+@app.route("/sitemap.xml")
+def sitemap():
+    base_url = "https://pylearn-wje2.onrender.com"
+
+    urls = [base_url + "/"]
+
+    for lang in ["en", "te", "hi"]:
+        urls.append(f"{base_url}/?lang={lang}")
+
+        for lesson_id in range(1, 26):
+            urls.append(
+                f"{base_url}/lesson/{lesson_id}?lang={lang}"
+            )
+
+    urlset = ET.Element(
+        "urlset",
+        xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+    )
+
+    for url in urls:
+        url_element = ET.SubElement(urlset, "url")
+        ET.SubElement(url_element, "loc").text = url
+
+    xml_content = ET.tostring(
+        urlset,
+        encoding="utf-8",
+        xml_declaration=True
+    )
+
+    return Response(xml_content, mimetype="application/xml")
+
+
+# Robots.txt for Google
+@app.route("/robots.txt")
+def robots():
+    content = (
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Sitemap: https://pylearn-wje2.onrender.com/sitemap.xml\n"
+    )
+
+    return Response(content, mimetype="text/plain")
+
+
 # Create database tables
 init_db()
 
@@ -393,7 +470,8 @@ def student_login():
 
         conn = get_db()
         student = conn.execute(
-            "SELECT * FROM students WHERE email = ?", (email,)
+            "SELECT * FROM students WHERE email = ?",
+            (email,)
         ).fetchone()
         conn.close()
 
@@ -412,10 +490,12 @@ def student_login():
 @student_required
 def dashboard():
     conn = get_db()
+
     progress = conn.execute(
         "SELECT lesson_id FROM progress WHERE student_id = ? AND completed = 1",
         (session["student_id"],)
     ).fetchall()
+
     conn.close()
 
     return render_template(
@@ -431,6 +511,8 @@ def student_logout():
     session.pop("student_id", None)
     session.pop("student_name", None)
     return redirect("/")
+
+
 # Admin login
 @app.route("/admin/login", methods=["GET", "POST"])
 def admin_login():
@@ -438,8 +520,11 @@ def admin_login():
         username = request.form.get("username", "")
         password = request.form.get("password", "")
 
-        if (username == ADMIN_USERNAME and ADMIN_PASSWORD
-                and password == ADMIN_PASSWORD):
+        if (
+            username == ADMIN_USERNAME
+            and ADMIN_PASSWORD
+            and password == ADMIN_PASSWORD
+        ):
             session["is_admin"] = True
             return redirect(url_for("admin_dashboard"))
 
@@ -476,11 +561,12 @@ def admin_dashboard():
 def admin_logout():
     session.pop("is_admin", None)
     return redirect("/")
+
+
 # Mark lesson as completed
 @app.route("/complete/<int:lesson_id>", methods=["POST"])
 @student_required
 def complete_lesson(lesson_id):
-
     if lesson_id < 1 or lesson_id > len(TOPICS):
         abort(404)
 
@@ -498,5 +584,7 @@ def complete_lesson(lesson_id):
 
     flash("Lesson completed successfully!")
     return redirect(url_for("dashboard"))
+
+
 if __name__ == "__main__":
     app.run(debug=True)
